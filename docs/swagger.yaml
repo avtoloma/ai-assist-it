@@ -1,25 +1,21 @@
-basePath: /api/v1
+basePath: /
 definitions:
   models.CreateTodoRequest:
     description: Данные для создания новой задачи.
     properties:
       description:
         description: Описание задачи (макс. 1000 символов).
-        example: В магазине у дома
         maxLength: 1000
         type: string
       done:
         description: Флаг выполнения (по умолчанию false).
-        example: false
         type: boolean
       title:
         description: Название задачи (обязательное, макс. 200 символов).
-        example: Купить молоко
         maxLength: 200
         type: string
       user_id:
         description: ID пользователя (обязательное).
-        example: 1
         type: integer
     required:
     - title
@@ -30,11 +26,9 @@ definitions:
     properties:
       email:
         description: Email пользователя (обязательное, валидный email).
-        example: user@example.com
         type: string
       name:
         description: Имя пользователя (обязательное, макс. 100 символов).
-        example: Иван Иванов
         maxLength: 100
         type: string
     required:
@@ -46,11 +40,9 @@ definitions:
     properties:
       error:
         description: Код ошибки.
-        example: not_found
         type: string
       message:
         description: Описание ошибки.
-        example: Пользователь не найден
         type: string
     type: object
   models.SuccessResponse:
@@ -60,7 +52,6 @@ definitions:
         description: Данные ответа (может быть объект или массив).
       success:
         description: Флаг успешности операции.
-        example: true
         type: boolean
     type: object
   models.Todo:
@@ -68,31 +59,24 @@ definitions:
     properties:
       created_at:
         description: Дата создания задачи.
-        example: "2026-12-24T12:00:00Z"
         type: string
       description:
         description: Подробное описание задачи (макс. 1000 символов).
-        example: В магазине у дома
         type: string
       done:
         description: Флаг выполнения задачи.
-        example: false
         type: boolean
       id:
         description: Уникальный идентификатор задачи.
-        example: 1
         type: integer
       title:
         description: Название задачи (макс. 200 символов).
-        example: Купить молоко
         type: string
       updated_at:
         description: Дата последнего обновления.
-        example: "2026-12-24T12:00:00Z"
         type: string
       user_id:
         description: ID пользователя, которому принадлежит задача.
-        example: 1
         type: integer
     type: object
   models.UpdateTodoRequest:
@@ -100,16 +84,13 @@ definitions:
     properties:
       description:
         description: Новое описание задачи.
-        example: Новое описание
         maxLength: 1000
         type: string
       done:
         description: Новый статус выполнения.
-        example: true
         type: boolean
       title:
         description: Новое название задачи.
-        example: Новое название
         maxLength: 200
         type: string
     type: object
@@ -118,11 +99,9 @@ definitions:
     properties:
       email:
         description: Новый email пользователя.
-        example: new@example.com
         type: string
       name:
         description: Новое имя пользователя.
-        example: Пётр Петров
         maxLength: 100
         type: string
     type: object
@@ -131,24 +110,22 @@ definitions:
     properties:
       created_at:
         description: Дата регистрации.
-        example: "2026-12-24T12:00:00Z"
         type: string
       email:
         description: Email пользователя.
-        example: user@example.com
         type: string
       id:
         description: Уникальный идентификатор пользователя.
-        example: 1
         type: integer
       name:
         description: Имя пользователя (макс. 100 символов).
-        example: Иван Иванов
         type: string
     type: object
 host: localhost:8080
 info:
-  contact: {}
+  contact:
+    email: ivan@example.com
+    name: Иван
   description: |-
     REST API для управления пользователями и задачами (Todo).
     Поддерживает CRUD-операции для пользователей и задач.
@@ -158,26 +135,10 @@ info:
   title: Todo API Service
   version: 1.0.0
 paths:
-  /:
-    get:
-      description: Возвращает статус работы сервера
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Статус сервера
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Информация о сервере
-      tags:
-      - system
   /api/v1/todos:
     get:
-      consumes:
-      - application/json
-      description: Возвращает массив всех задач в системе
+      description: Возвращает массив всех задач в системе. Если задач нет, возвращается
+        пустой массив.
       produces:
       - application/json
       responses:
@@ -198,7 +159,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: Добавляет новую задачу в систему
+      description: Добавляет новую задачу в систему.
       parameters:
       - description: Данные новой задачи
         in: body
@@ -227,10 +188,9 @@ paths:
       - tasks
   /api/v1/todos/{id}:
     delete:
-      description: Удаляет задачу по ID
+      description: Удаляет задачу по ID.
       parameters:
       - description: ID задачи
-        example: 1
         in: path
         name: id
         required: true
@@ -250,12 +210,9 @@ paths:
       tags:
       - tasks
     get:
-      consumes:
-      - application/json
       description: Возвращает одну задачу по её идентификатору
       parameters:
       - description: ID задачи
-        example: 1
         in: path
         name: id
         required: true
@@ -286,10 +243,10 @@ paths:
     put:
       consumes:
       - application/json
-      description: Обновляет существующую задачу по ID
+      description: Обновляет существующую задачу по ID. Обновление частичное — меняются
+        только переданные поля.
       parameters:
       - description: ID задачи
-        example: 1
         in: path
         name: id
         required: true
@@ -325,8 +282,6 @@ paths:
       - tasks
   /api/v1/users:
     get:
-      consumes:
-      - application/json
       description: Возвращает массив всех пользователей в системе
       produces:
       - application/json
@@ -377,10 +332,9 @@ paths:
       - users
   /api/v1/users/{id}:
     delete:
-      description: Удаляет пользователя по ID
+      description: Удаляет пользователя по ID.
       parameters:
       - description: ID пользователя
-        example: 1
         in: path
         name: id
         required: true
@@ -400,12 +354,9 @@ paths:
       tags:
       - users
     get:
-      consumes:
-      - application/json
       description: Возвращает одного пользователя по его идентификатору
       parameters:
       - description: ID пользователя
-        example: 1
         in: path
         name: id
         required: true
@@ -436,10 +387,10 @@ paths:
     put:
       consumes:
       - application/json
-      description: Обновляет существующего пользователя по ID
+      description: Обновляет существующего пользователя по ID. Обновление частичное
+        — меняются только переданные поля.
       parameters:
       - description: ID пользователя
-        example: 1
         in: path
         name: id
         required: true

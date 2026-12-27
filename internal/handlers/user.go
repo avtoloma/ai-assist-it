@@ -4,6 +4,7 @@ import (
 "encoding/json"
 "log"
 "net/http"
+"sort"
 "strconv"
 "sync"
 "time"
@@ -32,22 +33,22 @@ nextID: 1,
 // @Summary Получить список всех пользователей
 // @Description Возвращает массив всех пользователей в системе
 // @Tags users
-// @Accept json
 // @Produce json
 // @Success 200 {object} models.SuccessResponse{data=[]models.User} "Список пользователей"
 // @Router /api/v1/users [get]
 func (h *UserHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
 h.mu.RLock()
-defer h.mu.RUnlock()
-
-var users []models.User
+users := make([]models.User, 0, len(h.users))
 for _, user := range h.users {
 users = append(users, user)
 }
+h.mu.RUnlock()
 
-w.Header().Set("Content-Type", "application/json")
-w.WriteHeader(http.StatusOK)
-_ = json.NewEncoder(w).Encode(models.SuccessResponse{
+sort.Slice(users, func(i, j int) bool {
+return users[i].ID < users[j].ID
+})
+
+writeJSON(w, http.StatusOK, models.SuccessResponse{
 Success: true,
 Data:    users,
 })
@@ -57,9 +58,8 @@ Data:    users,
 // @Summary Получить пользователя по ID
 // @Description Возвращает одного пользователя по его идентификатору
 // @Tags users
-// @Accept json
 // @Produce json
-// @Param id path int true "ID пользователя" example(1)
+// @Param id path int true "ID пользователя"
 // @Success 200 {object} models.SuccessResponse{data=models.User} "Пользователь найден"
 // @Failure 400 {object} models.ErrorResponse "Неверный ID"
 // @Failure 404 {object} models.ErrorResponse "Пользователь не найден"
@@ -68,7 +68,7 @@ func (h *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 idStr := chi.URLParam(r, "id")
 id, err := strconv.Atoi(idStr)
 if err != nil {
-http.Error(w, "Неверный ID", http.StatusBadRequest)
+writeError(w, http.StatusBadRequest, "Неверный ID")
 return
 }
 
@@ -77,13 +77,11 @@ user, exists := h.users[id]
 h.mu.RUnlock()
 
 if !exists {
-http.Error(w, "Пользователь не найден", http.StatusNotFound)
+writeError(w, http.StatusNotFound, "Пользователь не найден")
 return
 }
 
-w.Header().Set("Content-Type", "application/json")
-w.WriteHeader(http.StatusOK)
-_ = json.NewEncoder(w).Encode(models.SuccessResponse{
+writeJSON(w, http.StatusOK, models.SuccessResponse{
 Success: true,
 Data:    user,
 })
@@ -102,7 +100,20 @@ Data:    user,
 func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 var req models.CreateUserRequest
 if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-http.Error(w, "Невалидный запрос", http.StatusBadRequest)
+writeError(w, http.StatusBadRequest, "Невалидный JSON")
+return
+}
+
+if req.Email == "" {
+writeError(w, http.StatusBadRequest, "Поле email обязательно")
+return
+}
+if req.Name == "" {
+writeError(w, http.StatusBadRequest, "Поле name обязательно")
+return
+}
+if len(req.Name) > 100 {
+writeError(w, http.StatusBadRequest, "Поле name не должно превышать 100 символов")
 return
 }
 
@@ -117,11 +128,9 @@ h.users[h.nextID] = user
 h.nextID++
 h.mu.Unlock()
 
-log.Printf("Создан новый пользователь: %+v", user)
+log.Printf("Создан новый пользователь ID=%d", user.ID)
 
-w.Header().Set("Content-Type", "application/json")
-w.WriteHeader(http.StatusCreated)
-_ = json.NewEncoder(w).Encode(models.SuccessResponse{
+writeJSON(w, http.StatusCreated, models.SuccessResponse{
 Success: true,
 Data:    user,
 })
@@ -129,11 +138,11 @@ Data:    user,
 
 // UpdateUser godoc
 // @Summary Обновить пользователя
-// @Description Обновляет существующего пользователя по ID
+// @Description Обновляет существующего пользователя по ID. Обновление частичное — меняются только переданные поля.
 // @Tags users
 // @Accept json
 // @Produce json
-// @Param id path int true "ID пользователя" example(1)
+// @Param id path int true "ID пользователя"
 // @Param user body models.UpdateUserRequest true "Данные для обновления"
 // @Success 200 {object} models.SuccessResponse{data=models.User} "Пользователь обновлён"
 // @Failure 400 {object} models.ErrorResponse "Неверный ID или невалидный запрос"
@@ -143,22 +152,26 @@ func (h *UserHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 idStr := chi.URLParam(r, "id")
 id, err := strconv.Atoi(idStr)
 if err != nil {
-http.Error(w, "Неверный ID", http.StatusBadRequest)
+writeError(w, http.StatusBadRequest, "Неверный ID")
 return
 }
 
 var req models.UpdateUserRequest
 if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-http.Error(w, "Невалидный запрос", http.StatusBadRequest)
+writeError(w, http.StatusBadRequest, "Невалидный JSON")
+return
+}
+
+if req.Name != nil && len(*req.Name) > 100 {
+writeError(w, http.StatusBadRequest, "Поле name не должно превышать 100 символов")
 return
 }
 
 h.mu.Lock()
-defer h.mu.Unlock()
-
 user, exists := h.users[id]
 if !exists {
-http.Error(w, "Пользователь не найден", http.StatusNotFound)
+h.mu.Unlock()
+writeError(w, http.StatusNotFound, "Пользователь не найден")
 return
 }
 
@@ -168,12 +181,10 @@ user.Email = *req.Email
 if req.Name != nil {
 user.Name = *req.Name
 }
-
 h.users[id] = user
+h.mu.Unlock()
 
-w.Header().Set("Content-Type", "application/json")
-w.WriteHeader(http.StatusOK)
-_ = json.NewEncoder(w).Encode(models.SuccessResponse{
+writeJSON(w, http.StatusOK, models.SuccessResponse{
 Success: true,
 Data:    user,
 })
@@ -181,9 +192,9 @@ Data:    user,
 
 // DeleteUser godoc
 // @Summary Удалить пользователя
-// @Description Удаляет пользователя по ID
+// @Description Удаляет пользователя по ID.
 // @Tags users
-// @Param id path int true "ID пользователя" example(1)
+// @Param id path int true "ID пользователя"
 // @Success 204 "Пользователь удалён"
 // @Failure 400 {object} models.ErrorResponse "Неверный ID"
 // @Failure 404 {object} models.ErrorResponse "Пользователь не найден"
@@ -192,19 +203,18 @@ func (h *UserHandler) DeleteUser(w http.ResponseWriter, r *http.Request) {
 idStr := chi.URLParam(r, "id")
 id, err := strconv.Atoi(idStr)
 if err != nil {
-http.Error(w, "Неверный ID", http.StatusBadRequest)
+writeError(w, http.StatusBadRequest, "Неверный ID")
 return
 }
 
 h.mu.Lock()
-defer h.mu.Unlock()
-
 if _, exists := h.users[id]; !exists {
-http.Error(w, "Пользователь не найден", http.StatusNotFound)
+h.mu.Unlock()
+writeError(w, http.StatusNotFound, "Пользователь не найден")
 return
 }
-
 delete(h.users, id)
+h.mu.Unlock()
 
 w.WriteHeader(http.StatusNoContent)
 }

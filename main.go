@@ -5,9 +5,11 @@
 // @description REST API для управления пользователями и задачами (Todo).
 // @description Поддерживает CRUD-операции для пользователей и задач.
 // @host localhost:8080
-// @BasePath /api/v1
+// @BasePath /
 // @license.name MIT
 // @license.url https://opensource.org/licenses/MIT
+// @contact.name Иван
+// @contact.email ivan@example.com
 package main
 
 import (
@@ -23,12 +25,6 @@ httpSwagger "github.com/swaggo/http-swagger/v2"
 _ "api-doc-example/docs" // автогенерированная Swagger-документация
 )
 
-// @Summary Информация о сервере
-// @Description Возвращает статус работы сервера
-// @Tags system
-// @Produce json
-// @Success 200 {object} map[string]string "Статус сервера"
-// @Router / [get]
 func main() {
 r := chi.NewRouter()
 
@@ -53,13 +49,10 @@ todosRouter.Put("/{id}", todoHandler.UpdateTodo)
 todosRouter.Delete("/{id}", todoHandler.DeleteTodo)
 r.Mount("/api/v1/todos", todosRouter)
 
-r.Mount("/swagger", httpSwagger.Handler(httpSwagger.URL("/docs/swagger.json")))
-r.Get("/docs/swagger.json", func(w http.ResponseWriter, r *http.Request) {
-http.ServeFile(w, r, "docs/swagger.json")
-})
+r.Mount("/swagger", httpSwagger.Handler(httpSwagger.URL("/swagger/doc.json")))
 
 log.Println("Сервер запущен на http://localhost:8080")
-log.Println("Swagger UI доступен по адресу: http://localhost:8080/swagger/")
+log.Println("Swagger UI доступен по адресу: http://localhost:8080/swagger/index.html")
 
 if err := http.ListenAndServe(":8080", r); err != nil {
 log.Fatal(err)

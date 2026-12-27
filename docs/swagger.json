@@ -3,7 +3,10 @@
     "info": {
         "description": "REST API для управления пользователями и задачами (Todo).\nПоддерживает CRUD-операции для пользователей и задач.",
         "title": "Todo API Service",
-        "contact": {},
+        "contact": {
+            "name": "Иван",
+            "email": "ivan@example.com"
+        },
         "license": {
             "name": "MIT",
             "url": "https://opensource.org/licenses/MIT"
@@ -11,37 +14,11 @@
         "version": "1.0.0"
     },
     "host": "localhost:8080",
-    "basePath": "/api/v1",
+    "basePath": "/",
     "paths": {
-        "/": {
-            "get": {
-                "description": "Возвращает статус работы сервера",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "system"
-                ],
-                "summary": "Информация о сервере",
-                "responses": {
-                    "200": {
-                        "description": "Статус сервера",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/v1/todos": {
             "get": {
-                "description": "Возвращает массив всех задач в системе",
-                "consumes": [
-                    "application/json"
-                ],
+                "description": "Возвращает массив всех задач в системе. Если задач нет, возвращается пустой массив.",
                 "produces": [
                     "application/json"
                 ],
@@ -74,7 +51,7 @@
                 }
             },
             "post": {
-                "description": "Добавляет новую задачу в систему",
+                "description": "Добавляет новую задачу в систему.",
                 "consumes": [
                     "application/json"
                 ],
@@ -127,9 +104,6 @@
         "/api/v1/todos/{id}": {
             "get": {
                 "description": "Возвращает одну задачу по её идентификатору",
-                "consumes": [
-                    "application/json"
-                ],
                 "produces": [
                     "application/json"
                 ],
@@ -140,7 +114,6 @@
                 "parameters": [
                     {
                         "type": "integer",
-                        "example": 1,
                         "description": "ID задачи",
                         "name": "id",
                         "in": "path",
@@ -181,7 +154,7 @@
                 }
             },
             "put": {
-                "description": "Обновляет существующую задачу по ID",
+                "description": "Обновляет существующую задачу по ID. Обновление частичное — меняются только переданные поля.",
                 "consumes": [
                     "application/json"
                 ],
@@ -195,7 +168,6 @@
                 "parameters": [
                     {
                         "type": "integer",
-                        "example": 1,
                         "description": "ID задачи",
                         "name": "id",
                         "in": "path",
@@ -245,7 +217,7 @@
                 }
             },
             "delete": {
-                "description": "Удаляет задачу по ID",
+                "description": "Удаляет задачу по ID.",
                 "tags": [
                     "tasks"
                 ],
@@ -253,7 +225,6 @@
                 "parameters": [
                     {
                         "type": "integer",
-                        "example": 1,
                         "description": "ID задачи",
                         "name": "id",
                         "in": "path",
@@ -282,9 +253,6 @@
         "/api/v1/users": {
             "get": {
                 "description": "Возвращает массив всех пользователей в системе",
-                "consumes": [
-                    "application/json"
-                ],
                 "produces": [
                     "application/json"
                 ],
@@ -370,9 +338,6 @@
         "/api/v1/users/{id}": {
             "get": {
                 "description": "Возвращает одного пользователя по его идентификатору",
-                "consumes": [
-                    "application/json"
-                ],
                 "produces": [
                     "application/json"
                 ],
@@ -383,7 +348,6 @@
                 "parameters": [
                     {
                         "type": "integer",
-                        "example": 1,
                         "description": "ID пользователя",
                         "name": "id",
                         "in": "path",
@@ -424,7 +388,7 @@
                 }
             },
             "put": {
-                "description": "Обновляет существующего пользователя по ID",
+                "description": "Обновляет существующего пользователя по ID. Обновление частичное — меняются только переданные поля.",
                 "consumes": [
                     "application/json"
                 ],
@@ -438,7 +402,6 @@
                 "parameters": [
                     {
                         "type": "integer",
-                        "example": 1,
                         "description": "ID пользователя",
                         "name": "id",
                         "in": "path",
@@ -488,7 +451,7 @@
                 }
             },
             "delete": {
-                "description": "Удаляет пользователя по ID",
+                "description": "Удаляет пользователя по ID.",
                 "tags": [
                     "users"
                 ],
@@ -496,7 +459,6 @@
                 "parameters": [
                     {
                         "type": "integer",
-                        "example": 1,
                         "description": "ID пользователя",
                         "name": "id",
                         "in": "path",
@@ -535,24 +497,20 @@
                 "description": {
                     "description": "Описание задачи (макс. 1000 символов).",
                     "type": "string",
-                    "maxLength": 1000,
-                    "example": "В магазине у дома"
+                    "maxLength": 1000
                 },
                 "done": {
                     "description": "Флаг выполнения (по умолчанию false).",
-                    "type": "boolean",
-                    "example": false
+                    "type": "boolean"
                 },
                 "title": {
                     "description": "Название задачи (обязательное, макс. 200 символов).",
                     "type": "string",
-                    "maxLength": 200,
-                    "example": "Купить молоко"
+                    "maxLength": 200
                 },
                 "user_id": {
                     "description": "ID пользователя (обязательное).",
-                    "type": "integer",
-                    "example": 1
+                    "type": "integer"
                 }
             }
         },
@@ -566,14 +524,12 @@
             "properties": {
                 "email": {
                     "description": "Email пользователя (обязательное, валидный email).",
-                    "type": "string",
-                    "example": "user@example.com"
+                    "type": "string"
                 },
                 "name": {
                     "description": "Имя пользователя (обязательное, макс. 100 символов).",
                     "type": "string",
-                    "maxLength": 100,
-                    "example": "Иван Иванов"
+                    "maxLength": 100
                 }
             }
         },
@@ -583,13 +539,11 @@
             "properties": {
                 "error": {
                     "description": "Код ошибки.",
-                    "type": "string",
-                    "example": "not_found"
+                    "type": "string"
                 },
                 "message": {
                     "description": "Описание ошибки.",
-                    "type": "string",
-                    "example": "Пользователь не найден"
+                    "type": "string"
                 }
             }
         },
@@ -602,8 +556,7 @@
                 },
                 "success": {
                     "description": "Флаг успешности операции.",
-                    "type": "boolean",
-                    "example": true
+                    "type": "boolean"
                 }
             }
         },
@@ -613,38 +566,31 @@
             "properties": {
                 "created_at": {
                     "description": "Дата создания задачи.",
-                    "type": "string",
-                    "example": "2026-12-24T12:00:00Z"
+                    "type": "string"
                 },
                 "description": {
                     "description": "Подробное описание задачи (макс. 1000 символов).",
-                    "type": "string",
-                    "example": "В магазине у дома"
+                    "type": "string"
                 },
                 "done": {
                     "description": "Флаг выполнения задачи.",
-                    "type": "boolean",
-                    "example": false
+                    "type": "boolean"
                 },
                 "id": {
                     "description": "Уникальный идентификатор задачи.",
-                    "type": "integer",
-                    "example": 1
+                    "type": "integer"
                 },
                 "title": {
                     "description": "Название задачи (макс. 200 символов).",
-                    "type": "string",
-                    "example": "Купить молоко"
+                    "type": "string"
                 },
                 "updated_at": {
                     "description": "Дата последнего обновления.",
-                    "type": "string",
-                    "example": "2026-12-24T12:00:00Z"
+                    "type": "string"
                 },
                 "user_id": {
                     "description": "ID пользователя, которому принадлежит задача.",
-                    "type": "integer",
-                    "example": 1
+                    "type": "integer"
                 }
             }
         },
@@ -655,19 +601,16 @@
                 "description": {
                     "description": "Новое описание задачи.",
                     "type": "string",
-                    "maxLength": 1000,
-                    "example": "Новое описание"
+                    "maxLength": 1000
                 },
                 "done": {
                     "description": "Новый статус выполнения.",
-                    "type": "boolean",
-                    "example": true
+                    "type": "boolean"
                 },
                 "title": {
                     "description": "Новое название задачи.",
                     "type": "string",
-                    "maxLength": 200,
-                    "example": "Новое название"
+                    "maxLength": 200
                 }
             }
         },
@@ -677,14 +620,12 @@
             "properties": {
                 "email": {
                     "description": "Новый email пользователя.",
-                    "type": "string",
-                    "example": "new@example.com"
+                    "type": "string"
                 },
                 "name": {
                     "description": "Новое имя пользователя.",
                     "type": "string",
-                    "maxLength": 100,
-                    "example": "Пётр Петров"
+                    "maxLength": 100
                 }
             }
         },
@@ -694,23 +635,19 @@
             "properties": {
                 "created_at": {
                     "description": "Дата регистрации.",
-                    "type": "string",
-                    "example": "2026-12-24T12:00:00Z"
+                    "type": "string"
                 },
                 "email": {
                     "description": "Email пользователя.",
-                    "type": "string",
-                    "example": "user@example.com"
+                    "type": "string"
                 },
                 "id": {
                     "description": "Уникальный идентификатор пользователя.",
-                    "type": "integer",
-                    "example": 1
+                    "type": "integer"
                 },
                 "name": {
                     "description": "Имя пользователя (макс. 100 символов).",
-                    "type": "string",
-                    "example": "Иван Иванов"
+                    "type": "string"
                 }
             }
         }

@@ -9,7 +9,10 @@ const docTemplate = `{
     "info": {
         "description": "{{escape .Description}}",
         "title": "{{.Title}}",
-        "contact": {},
+        "contact": {
+            "name": "Иван",
+            "email": "ivan@example.com"
+        },
         "license": {
             "name": "MIT",
             "url": "https://opensource.org/licenses/MIT"
@@ -19,35 +22,9 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/": {
-            "get": {
-                "description": "Возвращает статус работы сервера",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "system"
-                ],
-                "summary": "Информация о сервере",
-                "responses": {
-                    "200": {
-                        "description": "Статус сервера",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/v1/todos": {
             "get": {
-                "description": "Возвращает массив всех задач в системе",
-                "consumes": [
-                    "application/json"
-                ],
+                "description": "Возвращает массив всех задач в системе. Если задач нет, возвращается пустой массив.",
                 "produces": [
                     "application/json"
                 ],
@@ -80,7 +57,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Добавляет новую задачу в систему",
+                "description": "Добавляет новую задачу в систему.",
                 "consumes": [
                     "application/json"
                 ],
@@ -133,9 +110,6 @@ const docTemplate = `{
         "/api/v1/todos/{id}": {
             "get": {
                 "description": "Возвращает одну задачу по её идентификатору",
-                "consumes": [
-                    "application/json"
-                ],
                 "produces": [
                     "application/json"
                 ],
@@ -146,7 +120,6 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "example": 1,
                         "description": "ID задачи",
                         "name": "id",
                         "in": "path",
@@ -187,7 +160,7 @@ const docTemplate = `{
                 }
             },
             "put": {
-                "description": "Обновляет существующую задачу по ID",
+                "description": "Обновляет существующую задачу по ID. Обновление частичное — меняются только переданные поля.",
                 "consumes": [
                     "application/json"
                 ],
@@ -201,7 +174,6 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "example": 1,
                         "description": "ID задачи",
                         "name": "id",
                         "in": "path",
@@ -251,7 +223,7 @@ const docTemplate = `{
                 }
             },
             "delete": {
-                "description": "Удаляет задачу по ID",
+                "description": "Удаляет задачу по ID.",
                 "tags": [
                     "tasks"
                 ],
@@ -259,7 +231,6 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "example": 1,
                         "description": "ID задачи",
                         "name": "id",
                         "in": "path",
@@ -288,9 +259,6 @@ const docTemplate = `{
         "/api/v1/users": {
             "get": {
                 "description": "Возвращает массив всех пользователей в системе",
-                "consumes": [
-                    "application/json"
-                ],
                 "produces": [
                     "application/json"
                 ],
@@ -376,9 +344,6 @@ const docTemplate = `{
         "/api/v1/users/{id}": {
             "get": {
                 "description": "Возвращает одного пользователя по его идентификатору",
-                "consumes": [
-                    "application/json"
-                ],
                 "produces": [
                     "application/json"
                 ],
@@ -389,7 +354,6 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "example": 1,
                         "description": "ID пользователя",
                         "name": "id",
                         "in": "path",
@@ -430,7 +394,7 @@ const docTemplate = `{
                 }
             },
             "put": {
-                "description": "Обновляет существующего пользователя по ID",
+                "description": "Обновляет существующего пользователя по ID. Обновление частичное — меняются только переданные поля.",
                 "consumes": [
                     "application/json"
                 ],
@@ -444,7 +408,6 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "example": 1,
                         "description": "ID пользователя",
                         "name": "id",
                         "in": "path",
@@ -494,7 +457,7 @@ const docTemplate = `{
                 }
             },
             "delete": {
-                "description": "Удаляет пользователя по ID",
+                "description": "Удаляет пользователя по ID.",
                 "tags": [
                     "users"
                 ],
@@ -502,7 +465,6 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "example": 1,
                         "description": "ID пользователя",
                         "name": "id",
                         "in": "path",
@@ -541,24 +503,20 @@ const docTemplate = `{
                 "description": {
                     "description": "Описание задачи (макс. 1000 символов).",
                     "type": "string",
-                    "maxLength": 1000,
-                    "example": "В магазине у дома"
+                    "maxLength": 1000
                 },
                 "done": {
                     "description": "Флаг выполнения (по умолчанию false).",
-                    "type": "boolean",
-                    "example": false
+                    "type": "boolean"
                 },
                 "title": {
                     "description": "Название задачи (обязательное, макс. 200 символов).",
                     "type": "string",
-                    "maxLength": 200,
-                    "example": "Купить молоко"
+                    "maxLength": 200
                 },
                 "user_id": {
                     "description": "ID пользователя (обязательное).",
-                    "type": "integer",
-                    "example": 1
+                    "type": "integer"
                 }
             }
         },
@@ -572,14 +530,12 @@ const docTemplate = `{
             "properties": {
                 "email": {
                     "description": "Email пользователя (обязательное, валидный email).",
-                    "type": "string",
-                    "example": "user@example.com"
+                    "type": "string"
                 },
                 "name": {
                     "description": "Имя пользователя (обязательное, макс. 100 символов).",
                     "type": "string",
-                    "maxLength": 100,
-                    "example": "Иван Иванов"
+                    "maxLength": 100
                 }
             }
         },
@@ -589,13 +545,11 @@ const docTemplate = `{
             "properties": {
                 "error": {
                     "description": "Код ошибки.",
-                    "type": "string",
-                    "example": "not_found"
+                    "type": "string"
                 },
                 "message": {
                     "description": "Описание ошибки.",
-                    "type": "string",
-                    "example": "Пользователь не найден"
+                    "type": "string"
                 }
             }
         },
@@ -608,8 +562,7 @@ const docTemplate = `{
                 },
                 "success": {
                     "description": "Флаг успешности операции.",
-                    "type": "boolean",
-                    "example": true
+                    "type": "boolean"
                 }
             }
         },
@@ -619,38 +572,31 @@ const docTemplate = `{
             "properties": {
                 "created_at": {
                     "description": "Дата создания задачи.",
-                    "type": "string",
-                    "example": "2026-12-24T12:00:00Z"
+                    "type": "string"
                 },
                 "description": {
                     "description": "Подробное описание задачи (макс. 1000 символов).",
-                    "type": "string",
-                    "example": "В магазине у дома"
+                    "type": "string"
                 },
                 "done": {
                     "description": "Флаг выполнения задачи.",
-                    "type": "boolean",
-                    "example": false
+                    "type": "boolean"
                 },
                 "id": {
                     "description": "Уникальный идентификатор задачи.",
-                    "type": "integer",
-                    "example": 1
+                    "type": "integer"
                 },
                 "title": {
                     "description": "Название задачи (макс. 200 символов).",
-                    "type": "string",
-                    "example": "Купить молоко"
+                    "type": "string"
                 },
                 "updated_at": {
                     "description": "Дата последнего обновления.",
-                    "type": "string",
-                    "example": "2026-12-24T12:00:00Z"
+                    "type": "string"
                 },
                 "user_id": {
                     "description": "ID пользователя, которому принадлежит задача.",
-                    "type": "integer",
-                    "example": 1
+                    "type": "integer"
                 }
             }
         },
@@ -661,19 +607,16 @@ const docTemplate = `{
                 "description": {
                     "description": "Новое описание задачи.",
                     "type": "string",
-                    "maxLength": 1000,
-                    "example": "Новое описание"
+                    "maxLength": 1000
                 },
                 "done": {
                     "description": "Новый статус выполнения.",
-                    "type": "boolean",
-                    "example": true
+                    "type": "boolean"
                 },
                 "title": {
                     "description": "Новое название задачи.",
                     "type": "string",
-                    "maxLength": 200,
-                    "example": "Новое название"
+                    "maxLength": 200
                 }
             }
         },
@@ -683,14 +626,12 @@ const docTemplate = `{
             "properties": {
                 "email": {
                     "description": "Новый email пользователя.",
-                    "type": "string",
-                    "example": "new@example.com"
+                    "type": "string"
                 },
                 "name": {
                     "description": "Новое имя пользователя.",
                     "type": "string",
-                    "maxLength": 100,
-                    "example": "Пётр Петров"
+                    "maxLength": 100
                 }
             }
         },
@@ -700,23 +641,19 @@ const docTemplate = `{
             "properties": {
                 "created_at": {
                     "description": "Дата регистрации.",
-                    "type": "string",
-                    "example": "2026-12-24T12:00:00Z"
+                    "type": "string"
                 },
                 "email": {
                     "description": "Email пользователя.",
-                    "type": "string",
-                    "example": "user@example.com"
+                    "type": "string"
                 },
                 "id": {
                     "description": "Уникальный идентификатор пользователя.",
-                    "type": "integer",
-                    "example": 1
+                    "type": "integer"
                 },
                 "name": {
                     "description": "Имя пользователя (макс. 100 символов).",
-                    "type": "string",
-                    "example": "Иван Иванов"
+                    "type": "string"
                 }
             }
         }
@@ -727,7 +664,7 @@ const docTemplate = `{
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0.0",
 	Host:             "localhost:8080",
-	BasePath:         "/api/v1",
+	BasePath:         "/",
 	Schemes:          []string{},
 	Title:            "Todo API Service",
 	Description:      "REST API для управления пользователями и задачами (Todo).\nПоддерживает CRUD-операции для пользователей и задач.",
